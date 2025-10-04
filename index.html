@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>黑白棋 - 对战安迷修</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f0f0f0;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            overflow: hidden;
+        }
+        
+        .mobile-frame {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 9/16;
+            background-color: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 12px solid #000;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .screen-container {
+            flex: 1;
+            background-color: white;
+            padding: 15px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .game-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .difficulty-screen {
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .difficulty-title {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .difficulty-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .difficulty-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-size: 16px;
+            width: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .easy-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .medium-btn {
+            background-color: #FFC107;
+            color: #2c3e50;
+        }
+        
+        .hard-btn {
+            background-color: #F44336;
+            color: white;
+        }
+        
+        .difficulty-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .game-screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .board-wrapper {
+            position: relative;
+            display: inline-block;
+            padding: 8px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            margin: 5px auto;
+            max-width: 100%;
+        }
+        
+        .easy-border {
+            box-shadow: 0 0 0 8px rgba(76, 175, 80, 0.3);
+        }
+        
+        .medium-border {
+            box-shadow: 0 0 0 8px rgba(255, 193, 7, 0.3);
+        }
+        
+        .hard-border {
+            box-shadow: 0 0 0 8px rgba(244, 67, 54, 0.3);
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-gap: 2px;
+            background-color: #2c3e50;
+            border: 3px solid #2c3e50;
+            border-radius: 6px;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+        
+        .cell {
+            aspect-ratio: 1/1;
+            background-color: #B0DCD5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            min-width: 30px;
+            min-height: 30px;
+        }
+        
+        .piece {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .black {
+            background-color: #2c3e50;
+            background: radial-gradient(circle at 30% 30%, #4a5a68, #2c3e50);
+        }
+        
+        .white {
+            background-color: #ecf0f1;
+            background: radial-gradient(circle at 30% 30%, white, #ecf0f1);
+        }
+        
+        .valid-move {
+            position: relative;
+            opacity: 0.8;
+            background-color: #8FD4C9;
+        }
+        
+        .valid-move::after {
+            content: '';
+            position: absolute;
+            width: 30%;
+            height: 30%;
+            border-radius: 50%;
+            background-color: rgba(44, 62, 80, 0.3);
+        }
+        
+        .score {
+            display: flex;
+            justify-content: space-around;
+            margin: 10px 0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .player {
+            display: flex;
+            align-items: center;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background-color: #f1f7f6;
+            margin: 0 5px;
+            color: #2c3e50;
+        }
+        
+        .player-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        .message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            min-height: 40px;
+            background-color: #f1f7f6;
+            color: #2c3e50;
+            border-left: 4px solid #B0DCD5;
+            transition: all 0.3s;
+            font-style: italic;
+        }
+        
+        .turn-indicator {
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding: 6px;
+            background-color: #f1f7f6;
+            border-radius: 8px;
+            color: #2c3e50;
+            font-size: 13px;
+            text-align: center;
+        }
+        
+        .button-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        
+        .restart-btn {
+            background-color: #B0DCD5;
+            color: #2c3e50;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: 600;
+            width: 150px;
+        }
+        
+        .watermark {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 10px;
+            color: #aaa;
+            letter-spacing: 1px;
+        }
+        
+        /* 响应式调整 */
+        @media (max-height: 700px) {
+            .board {
+                max-width: 250px;
+            }
+            
+            .cell {
+                min-width: 25px;
+                min-height: 25px;
+            }
+            
+            .difficulty-btn {
+                width: 160px;
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-frame">
+        <div class="screen-container">
+            <div class="game-title">骑士课业-战斗模拟试炼</div>
+            <div class="game-container">
+                <!-- 难度选择界面 -->
+                <div class="difficulty-screen" id="difficulty-screen">
+                    <div class="difficulty-title">请选择本次课业的难度</div>
+                    <div class="difficulty-buttons">
+                        <button class="difficulty-btn easy-btn" id="easy-btn">❄️ 初心试炼</button>
+                        <button class="difficulty-btn medium-btn" id="medium-btn">⚔️ 骑士对决</button>
+                        <button class="difficulty-btn hard-btn" id="hard-btn">🔥 终极试炼</button>
+                    </div>
+                </div>
+                
+                <!-- 游戏界面 -->
+                <div class="game-screen" id="game-screen">
+                    <div class="score">
+                        <div class="player">
+                            <div class="player-icon black"></div>
+                            <span>你: <span id="black-score">2</span></span>
+                        </div>
+                        <div class="player">
+                            <div class="player-icon white"></div>
+                            <span>安迷修: <span id="white-score">2</span></span>
+                        </div>
+                    </div>
+                    <div class="turn-indicator" id="turn-indicator">轮到你的回合(黑棋)</div>
+                    <div class="message" id="message">安迷修: 愿骑士道的光辉指引我们的对局</div>
+                    <div class="board-wrapper" id="board-wrapper">
+                        <div class="board" id="board"></div>
+                    </div>
+                    <div class="button-container">
+                        <button class="restart-btn" id="restart-btn">重新开始</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="watermark">免费小安登记所内部游玩使用</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const boardSize = 8;
+            const board = document.getElementById('board');
+            const boardWrapper = document.getElementById('board-wrapper');
+            const blackScoreElement = document.getElementById('black-score');
+            const whiteScoreElement = document.getElementById('white-score');
+            const messageElement = document.getElementById('message');
+            const turnIndicatorElement = document.getElementById('turn-indicator');
+            const restartBtn = document.getElementById('restart-btn');
+            const difficultyScreen = document.getElementById('difficulty-screen');
+            const gameScreen = document.getElementById('game-screen');
+            const easyBtn = document.getElementById('easy-btn');
+            const mediumBtn = document.getElementById('medium-btn');
+            const hardBtn = document.getElementById('hard-btn');
+            
+            let gameState = initializeGame();
+            let currentPlayer = 'black';
+            let gameDifficulty = 'medium';
+            let lastPlayerMove = null;
+            
+            // 安迷修风格对话内容
+            const dialogues = {
+                easy: {
+                    start: "安迷修: 很荣幸能与您对弈一局，在下会全力以赴的",
+                    playerTurn: [
+                        "到你了，别紧张",
+                        "慢慢来，战略的博弈不是速度的竞赛",
+                        "这一步很重要哦",
+                        "让在下看看您的策略",
+                        "轮到您的回合了"
+                    ],
+                    computerTurn: [
+                        "让在下想想...",
+                        "嗯...在下走这里如何？",
+                        "到我了，让我想想...",
+                        "在下试试这一步",
+                        "我需要考虑一下"
+                    ],
+                    goodMove: [
+                        "不错！这步走得漂亮，在下佩服",
+                        "有进步！真是让人开始感到压力了",
+                        "这一步很有想法，在下没想到",
+                        "哇，这步在下完全没预料到",
+                        "您学得真快，在下很欣慰"
+                    ],
+                    badMove: [
+                        "要下在这里吗？要不要再想想？",
+                        "也许有其他更好的选择？",
+                        "这个位置可能不太理想",
+                        "在下看到了可以反击的机会",
+                        "别紧张"
+                    ],
+                    cornerTaken: [
+                        "角落被您占领了 真是不错的一步",
+                        "啊，这个角落..是在下疏忽了",
+                        "您抓住了角落的机会，很厉害"
+                    ],
+                    edgeTaken: [
+                        "看来您已经逐渐熟练玩法了",
+                        "边缘位置也很重要呢",
+                        "您在边缘的布局很有想法"
+                    ]
+                },
+                medium: {
+                    start: "安迷修: 在下准备好与您来一场认真的对决了！",
+                    playerTurn: [
+                        "轮到您了，我很期待您的选择",
+                        "这一步很关键，请慎重哦",
+                        "接下来您会怎么走呢？",
+                        "局势真是越来越有趣了",
+                        "请让在下见识您的实力吧"
+                    ],
+                    computerTurn: [
+                        "让我认真思考一下...",
+                        "这步棋...我觉得可以这样走",
+                        "需要好好规划，容我想想",
+                        "局势变得复杂了",
+                        "哦？噢...嗯嗯....。"
+                    ],
+                    goodMove: [
+                        "精彩！这一步很聪明，在下佩服",
+                        "这步出乎在下的意料",
+                        "您让在下惊讶了",
+                        "哈哈，真是让人感受到压力呢",
+                        "这一步似乎改变局势了呢？"
+                    ],
+                    badMove: [
+                        "好机会",
+                        "在下发现了可以反击的位置",
+                        "选择了更有风险的位置吗.....",
+                        "也许有更好的位置",
+                        "诶呀....。"
+                    ],
+                    cornerTaken: [
+                        "噢噢，漂亮的一步！是在下疏忽了",
+                        "在下应该更重视角落的",
+                        "啊，这个角落，很关键的一步呢"
+                    ],
+                    edgeTaken: [
+                        "哦？下在这里吗...？看来在下要小心了",
+                        "您在边缘布局的策略很有想法",
+                        "边缘位置也很重要呢，在下记下了"
+                    ]
+                },
+                hard: {
+                    start: "安迷修: 在下将全力以赴，请做好挑战最高难度的准备！",
+                    playerTurn: [
+                        "每一步都很重要，在下期待您的表现",
+                        "让在下看看您的最强实力",
+                        "顶尖玩家会怎么走？在下很好奇",
+                        "局势真是让人越来越紧张了",
+                        "我会全力以赴的！"
+                    ],
+                    computerTurn: [
+                        "真让人头痛的一步...",
+                        "这个局面...在下需要思考一下...",
+                        "嘶....",
+                        "请让我分析一下...",
+                        "嗯..我在思考对策了..."
+                    ],
+                    goodMove: [
+                        "真令人印象深刻的一步！我完全没想到能够这样走",
+                        "这步完全出乎在下的预料",
+                        "您是个强劲的对手",
+                        "让人开始感受到压力了..",
+                        "哇啊...这样的布局...您一定努力了很久吧？"
+                    ],
+                    badMove: [
+                        "别紧张，再想想？",
+                        "这里，似乎露出破绽了",
+                        "要不要再思考一下战略？",
+                        "这里似乎空出了一个机会",
+                        "这步不太妙啊"
+                    ],
+                    cornerTaken: [
+                        "啊，角落...很精彩！是我大意了",
+                        "真是厉害",
+                        "真是关键的一步，不过在下不会轻易认输的"
+                    ],
+                    edgeTaken: [
+                        "看来在下要小心应对了",
+                        "很优秀的策略！",
+                        "哈哈，我应该再多关注这里的"
+                    ]
+                }
+            };
+            
+            // 获取随机对话
+            function getRandomDialogue(type) {
+                const options = dialogues[gameDifficulty][type];
+                return "安迷修: " + options[Math.floor(Math.random() * options.length)];
+            }
+            
+            // 初始化游戏
+            function initializeGame() {
+                const state = Array(boardSize).fill().map(() => Array(boardSize).fill(null));
+                
+                // 初始棋子位置
+                state[3][3] = 'white';
+                state[3][4] = 'black';
+                state[4][3] = 'black';
+                state[4][4] = 'white';
+                
+                return state;
+            }
+            
+            // 开始游戏
+            function startGame(difficulty) {
+                gameDifficulty = difficulty;
+                difficultyScreen.style.display = 'none';
+                gameScreen.style.display = 'flex';
+                
+                // 设置棋盘边框颜色
+                boardWrapper.className = 'board-wrapper';
+                if (difficulty === 'easy') {
+                    boardWrapper.classList.add('easy-border');
+                    showMessage(dialogues.easy.start);
+                } else if (difficulty === 'medium') {
+                    boardWrapper.classList.add('medium-border');
+                    showMessage(dialogues.medium.start);
+                } else {
+                    boardWrapper.classList.add('hard-border');
+                    showMessage(dialogues.hard.start);
+                }
+                
+                renderBoard();
+            }
+            
+            // 显示消息
+            function showMessage(text) {
+                messageElement.textContent = text;
+                messageElement.style.opacity = 0;
+                setTimeout(() => {
+                    messageElement.style.opacity = 1;
+                }, 10);
+            }
+            
+            // 渲染棋盘
+            function renderBoard() {
+                board.innerHTML = '';
+                
+                // 更新分数
+                const scores = countPieces();
+                blackScoreElement.textContent = scores.black;
+                whiteScoreElement.textContent = scores.white;
+                
+                // 更新回合指示器
+                if (currentPlayer === 'black') {
+                    turnIndicatorElement.textContent = '轮到你的回合(黑棋)';
+                    if (lastPlayerMove) {
+                        evaluatePlayerMove(lastPlayerMove.row, lastPlayerMove.col);
+                        lastPlayerMove = null;
+                    } else {
+                        showMessage(getRandomDialogue('playerTurn'));
+                    }
+                } else {
+                    turnIndicatorElement.textContent = '安迷修思考中(白棋)...';
+                    showMessage(getRandomDialogue('computerTurn'));
+                }
+                
+                // 渲染每个格子
+                for (let row = 0; row < boardSize; row++) {
+                    for (let col = 0; col < boardSize; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        
+                        // 如果有棋子，添加棋子
+                        if (gameState[row][col]) {
+                            const piece = document.createElement('div');
+                            piece.className = `piece ${gameState[row][col]}`;
+                            cell.appendChild(piece);
+                        }
+                        
+                        // 如果是玩家的回合，标记有效移动位置
+                        if (currentPlayer === 'black') {
+                            const validMoves = getValidMoves('black');
+                            const isValidMove = validMoves.some(move => move.row === row && move.col === col);
+                            
+                            if (isValidMove) {
+                                cell.classList.add('valid-move');
+                                cell.addEventListener('click', () => makeMove(row, col));
+                            }
+                        }
+                        
+                        board.appendChild(cell);
+                    }
+                }
+            }
+            
+            // 评估玩家移动
+            function evaluatePlayerMove(row, col) {
+                // 检查是否是角落或边缘
+                const isCorner = (row === 0 || row === boardSize - 1) && (col === 0 || col === boardSize - 1);
+                const isEdge = !isCorner && (row === 0 || row === boardSize - 1 || col === 0 || col === boardSize - 1);
+                
+                if (isCorner) {
+                    showMessage(getRandomDialogue('cornerTaken'));
+                } else if (isEdge) {
+                    showMessage(getRandomDialogue('edgeTaken'));
+                } else {
+                    // 评估移动质量
+                    const moveQuality = evaluateMoveQuality(row, col, 'black');
+                    
+                    if (moveQuality > 5) {
+                        showMessage(getRandomDialogue('goodMove'));
+                    } else if (moveQuality < 2) {
+                        showMessage(getRandomDialogue('badMove'));
+                    } else {
+                        showMessage(getRandomDialogue('playerTurn'));
+                    }
+                }
+            }
+            
+            // 计算棋子数量
+            function countPieces() {
+                let black = 0, white = 0;
+                
+                for (let row = 0; row < boardSize; row++) {
+                    for (let col = 0; col < boardSize; col++) {
+                        if (gameState[row][col] === 'black') black++;
+                        if (gameState[row][col] === 'white') white++;
+                    }
+                }
+                
+                return { black, white };
+            }
+            
+            // 获取有效移动位置
+            function getValidMoves(player) {
+                const opponent = player === 'black' ? 'white' : 'black';
+                const validMoves = [];
+                
+                for (let row = 0; row < boardSize; row++) {
+                    for (let col = 0; col < boardSize; col++) {
+                        // 如果格子已经有棋子，跳过
+                        if (gameState[row][col] !== null) continue;
+                        
+                        // 检查8个方向
+                        const directions = [
+                            [-1, -1], [-1, 0], [-1, 1],
+                            [0, -1],           [0, 1],
+                            [1, -1],  [1, 0],  [1, 1]
+                        ];
+                        
+                        let isValid = false;
+                        
+                        for (const [dx, dy] of directions) {
+                            let x = row + dx;
+                            let y = col + dy;
+                            let foundOpponent = false;
+                            
+                            // 检查相邻格子是否为对手棋子
+                            if (x >= 0 && x < boardSize && y >= 0 && y < boardSize && gameState[x][y] === opponent) {
+                                foundOpponent = true;
+                                x += dx;
+                                y += dy;
+                                
+                                // 继续沿着这个方向查找
+                                while (x >= 0 && x < boardSize && y >= 0 && y < boardSize) {
+                                    if (gameState[x][y] === null) break;
+                                    if (gameState[x][y] === player) {
+                                        isValid = true;
+                                        break;
+                                    }
+                                    x += dx;
+                                    y += dy;
+                                }
+                            }
+                            
+                            if (isValid) break;
+                        }
+                        
+                        if (isValid) {
+                            validMoves.push({ row, col });
+                        }
+                    }
+                }
+                
+                return validMoves;
+            }
+            
+            // 评估移动质量
+            function evaluateMoveQuality(row, col, player) {
+                const tempState = JSON.parse(JSON.stringify(gameState));
+                tempState[row][col] = player;
+                
+                let flips = 0;
+                const directions = [
+                    [-1, -1], [-1, 0], [-1, 1],
+                    [0, -1],           [0, 1],
+                    [1, -1],  [1, 0],  [1, 1]
+                ];
+                
+                for (const [dx, dy] of directions) {
+                    let x = row + dx;
+                    let y = col + dy;
+                    const toFlip = [];
+                    
+                    while (x >= 0 && x < boardSize && y >= 0 && y < boardSize && tempState[x][y] === (player === 'black' ? 'white' : 'black')) {
+                        toFlip.push([x, y]);
+                        x += dx;
+                        y += dy;
+                    }
+                    
+                    if (x >= 0 && x < boardSize && y >= 0 && y < boardSize && tempState[x][y] === player) {
+                        flips += toFlip.length;
+                    }
+                }
+                
+                return flips;
+            }
+            
+            // 执行移动
+            function makeMove(row, col) {
+                if (currentPlayer !== 'black') return;
+                
+                const validMoves = getValidMoves('black');
+                const isValidMove = validMoves.some(move => move.row === row && move.col === col);
+                
+                if (!isValidMove) return;
+                
+                // 记录玩家移动
+                lastPlayerMove = { row, col };
+                
+                // 放置玩家棋子
+                gameState[row][col] = 'black';
+                
+                // 翻转对手棋子
+                flipPieces(row, col, 'black');
+                
+                // 切换到电脑回合
+                currentPlayer = 'white';
+                renderBoard();
+                
+                // 电脑思考后行动
+                setTimeout(computerMove, 800);
+            }
+            
+            // 翻转棋子
+            function flipPieces(row, col, player) {
+                const opponent = player === 'black' ? 'white' : 'black';
+                const directions = [
+                    [-1, -1], [-1, 0], [-1, 1],
+                    [0, -1],           [0, 1],
+                    [1, -1],  [1, 0],  [1, 1]
+                ];
+                
+                for (const [dx, dy] of directions) {
+                    let x = row + dx;
+                    let y = col + dy;
+                    const toFlip = [];
+                    
+                    // 检查相邻格子是否为对手棋子
+                    while (x >= 0 && x < boardSize && y >= 0 && y < boardSize && gameState[x][y] === opponent) {
+                        toFlip.push([x, y]);
+                        x += dx;
+                        y += dy;
+                    }
+                    
+                    // 如果找到玩家棋子，翻转中间的对手棋子
+                    if (x >= 0 && x < boardSize && y >= 0 && y < boardSize && gameState[x][y] === player) {
+                        for (const [fx, fy] of toFlip) {
+                            gameState[fx][fy] = player;
+                        }
+                    }
+                }
+            }
+            
+            // 电脑移动
+            function computerMove() {
+                const validMoves = getValidMoves('white');
+                
+                if (validMoves.length === 0) {
+                    // 电脑没有有效移动，跳过回合
+                    currentPlayer = 'black';
+                    
+                    // 检查游戏是否结束
+                    if (getValidMoves('black').length === 0) {
+                        endGame();
+                    } else {
+                        renderBoard();
+                    }
+                    return;
+                }
+                
+                // 根据难度选择AI策略
+                let bestMove = null;
+                let bestScore = -Infinity;
+                
+                for (const move of validMoves) {
+                    let score = 0;
+                    
+                    // 基础分数：翻转棋子数量
+                    score += evaluateMoveQuality(move.row, move.col, 'white');
+                    
+                    // 根据难度调整策略
+                    if (gameDifficulty === 'easy') {
+                        // 简单难度：随机性较高
+                        score += Math.random() * 5 - 2;
+                    } else if (gameDifficulty === 'medium') {
+                        // 中等难度：考虑角落价值
+                        const isCorner = (move.row === 0 || move.row === boardSize - 1) && 
+                                         (move.col === 0 || move.col === boardSize - 1);
+                        if (isCorner) score += 10;
+                    } else if (gameDifficulty === 'hard') {
+                        // 困难难度：高级策略
+                        const isCorner = (move.row === 0 || move.row === boardSize - 1) && 
+                                         (move.col === 0 || move.col === boardSize - 1);
+                        const isEdge = move.row === 0 || move.row === boardSize - 1 || 
+                                       move.col === 0 || move.col === boardSize - 1;
+                        
+                        if (isCorner) score += 20;
+                        else if (isEdge) score += 5;
+                    }
+                    
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = move;
+                    }
+                }
+                
+                // 执行最佳移动
+                if (bestMove) {
+                    gameState[bestMove.row][bestMove.col] = 'white';
+                    flipPieces(bestMove.row, bestMove.col, 'white');
+                }
+                
+                // 切换回玩家回合
+                currentPlayer = 'black';
+                
+                // 检查游戏是否结束
+                if (getValidMoves('black').length === 0) {
+                    if (getValidMoves('white').length === 0) {
+                        endGame();
+                    } else {
+                        // 玩家没有有效移动，电脑继续
+                        setTimeout(computerMove, 800);
+                    }
+                } else {
+                    renderBoard();
+                }
+            }
+            
+            // 游戏结束
+            function endGame() {
+                const scores = countPieces();
+                
+                if (scores.black > scores.white) {
+                    showMessage("安迷修: 在下果然不擅长动脑子的事情啊…恭喜！请去领取属于你的奖励吧！");
+                    messageElement.style.backgroundColor = '#e8f5e9';
+                    messageElement.style.borderLeftColor = '#4CAF50';
+                } else if (scores.white > scores.black) {
+                    showMessage("安迷修: 不必气馁，只是运气好罢了，要不要再试一次？");
+                    messageElement.style.backgroundColor = '#ffebee';
+                    messageElement.style.borderLeftColor = '#f44336';
+                } else {
+                    showMessage("安迷修: 平局！真是旗鼓相当的对手");
+                    messageElement.style.backgroundColor = '#e3f2fd';
+                    messageElement.style.borderLeftColor = '#2196F3';
+                }
+                
+                // 禁用所有格子点击
+                const cells = document.querySelectorAll('.cell');
+                cells.forEach(cell => {
+                    cell.style.cursor = 'default';
+                    cell.onclick = null;
+                });
+            }
+            
+            // 重新开始游戏
+            function restartGame() {
+                gameState = initializeGame();
+                currentPlayer = 'black';
+                lastPlayerMove = null;
+                showMessage("安迷修: 愿骑士道的光辉指引我们的对局");
+                messageElement.style.backgroundColor = '#f1f7f6';
+                messageElement.style.borderLeftColor = '#B0DCD5';
+                
+                // 返回难度选择界面
+                difficultyScreen.style.display = 'flex';
+                gameScreen.style.display = 'none';
+                boardWrapper.className = 'board-wrapper';
+            }
+            
+            // 事件监听
+            restartBtn.addEventListener('click', restartGame);
+            easyBtn.addEventListener('click', () => startGame('easy'));
+            mediumBtn.addEventListener('click', () => startGame('medium'));
+            hardBtn.addEventListener('click', () => startGame('hard'));
+            
+            // 初始状态
+            renderBoard();
+        });
+    </script>
+</body>
+</html>
